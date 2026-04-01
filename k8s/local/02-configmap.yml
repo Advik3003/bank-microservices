@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-config
+  namespace: avs-bank
+data:
+  CONFIG_SERVER_URL: "http://config-server:8888"
+  EUREKA_SERVER_URL: "http://discovery-server:8761/eureka/"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  ACCOUNT_DB_URL: "jdbc:postgresql://account-db:5432/account_db"
+  TRANSACTION_DB_URL: "jdbc:postgresql://transaction-db:5432/transaction_db"
