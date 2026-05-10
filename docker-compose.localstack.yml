@@ -1,0 +1,333 @@
+# ============================================================
+# AVS Bank -- LocalStack Production Simulation
+# ============================================================
+# This Docker Compose file runs the entire banking application
+# with LocalStack to simulate AWS services (S3, Secrets Manager,
+# ECR, CloudWatch) on your local machine.
+#
+# Usage:
+#   docker-compose -f docker-compose.localstack.yml up -d --build
+#
+# Differences from docker-compose.yml:
+#   - Adds LocalStack container (simulates AWS)
+#   - Container names prefixed with "ls-" to avoid conflicts
+#   - Resource limits (CPU/memory) for production-like behavior
+#   - AWS environment variables set on each service
+# ============================================================
+
+services:
+
+  # ==================== LocalStack (AWS Emulator) ====================
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3,secretsmanager,ecr,logs,sts,iam
+      DEBUG: 0
+      DEFAULT_REGION: us-east-1
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - localstack-data:/var/lib/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - bank-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ==================== Databases ====================
+  ls-account-db:
+    image: postgres:16-alpine
+    container_name: ls-account-db
+    environment:
+      POSTGRES_DB: account_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ls-account-db-data:/var/lib/postgresql/data
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ls-transaction-db:
+    image: postgres:16-alpine
+    container_name: ls-transaction-db
+    environment:
+      POSTGRES_DB: transaction_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ls-transaction-db-data:/var/lib/postgresql/data
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== Kafka ====================
+  ls-zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: ls-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "echo", "ruok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ls-kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: ls-kafka
+    depends_on:
+      ls-zookeeper:
+        condition: service_healthy
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: ls-zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://ls-kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  # ==================== Spring Cloud Infrastructure ====================
+  ls-config-server:
+    build: ./config-server
+    container_name: ls-config-server
+    ports:
+      - "8888:8888"
+    environment:
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      localstack:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ls-discovery-server:
+    build: ./discovery-server
+    container_name: ls-discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ls-config-server:8888
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      ls-config-server:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ==================== Business Microservices ====================
+  ls-account-service:
+    build: ./account-service
+    container_name: ls-account-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ls-config-server:8888
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ls-account-db:5432/account_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ls-kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ls-discovery-server:8761/eureka/
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      ls-account-db:
+        condition: service_healthy
+      ls-discovery-server:
+        condition: service_healthy
+      ls-kafka:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  ls-transaction-service:
+    build: ./transaction-service
+    container_name: ls-transaction-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ls-config-server:8888
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ls-transaction-db:5432/transaction_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ls-kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ls-discovery-server:8761/eureka/
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      ls-transaction-db:
+        condition: service_healthy
+      ls-discovery-server:
+        condition: service_healthy
+      ls-kafka:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  ls-notification-service:
+    build: ./notification-service
+    container_name: ls-notification-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ls-config-server:8888
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ls-kafka:29092
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ls-discovery-server:8761/eureka/
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      ls-discovery-server:
+        condition: service_healthy
+      ls-kafka:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+
+  ls-api-gateway:
+    build: ./api-gateway
+    container_name: ls-api-gateway
+    ports:
+      - "${API_GATEWAY_HOST_PORT:-8080}:8080"
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ls-config-server:8888
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://ls-discovery-server:8761/eureka/
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      ls-discovery-server:
+        condition: service_healthy
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 384M
+
+  # ==================== Frontend ====================
+  ls-bank-frontend:
+    build: ./bank-frontend
+    container_name: ls-bank-frontend
+    ports:
+      - "${FRONTEND_HOST_PORT:-4200}:80"
+    depends_on:
+      - ls-api-gateway
+    networks:
+      - bank-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+# ==================== Volumes ====================
+volumes:
+  localstack-data:
+  ls-account-db-data:
+  ls-transaction-db-data:
+
+# ==================== Network ====================
+networks:
+  bank-network:
+    driver: bridge

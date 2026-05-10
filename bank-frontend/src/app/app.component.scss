@@ -1,0 +1,132 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-toolbar {
+  background: var(--gradient-primary) !important;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 8px;
+
+    .brand-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .toolbar-spacer {
+    flex: 1;
+  }
+
+  .toolbar-tagline {
+    font-size: 13px;
+    opacity: 0.8;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+}
+
+.app-sidenav-container {
+  flex: 1;
+}
+
+.app-sidenav {
+  width: 260px;
+  border-right: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+
+  mat-nav-list {
+    padding-top: 8px;
+    flex: 1;
+
+    a[mat-list-item] {
+      margin: 4px 12px;
+      border-radius: var(--radius-sm);
+      height: 48px;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        color: var(--text-secondary);
+        margin-right: 4px;
+      }
+
+      &:hover {
+        background: rgba(26, 35, 126, 0.04);
+
+        mat-icon {
+          color: var(--primary-light);
+        }
+      }
+
+      &.active-link {
+        background: rgba(26, 35, 126, 0.08);
+
+        mat-icon {
+          color: var(--primary);
+        }
+
+        span {
+          color: var(--primary);
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  .sidenav-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+
+    .footer-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #e8f5e9;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: #2e7d32;
+      font-weight: 500;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+}
+
+.app-content {
+  background: var(--bg);
+}
+
+@media (max-width: 768px) {
+  .app-toolbar {
+    .toolbar-tagline { display: none; }
+    .brand .brand-name { font-size: 18px; }
+  }
+
+  .app-sidenav {
+    width: 220px;
+  }
+}

@@ -1,0 +1,100 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Open New Account</h1>
+    <p>Fill in the details below to open a new bank account</p>
+  </div>
+
+  <div class="form-layout">
+    <mat-card class="form-card">
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+          <!-- Account Holder Name -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Account Holder Name</mat-label>
+            <mat-icon matPrefix>person</mat-icon>
+            <input matInput formControlName="accountHolderName" placeholder="Enter full name">
+            @if (form.get('accountHolderName')?.hasError('required') && form.get('accountHolderName')?.touched) {
+              <mat-error>Name is required</mat-error>
+            }
+            @if (form.get('accountHolderName')?.hasError('minlength')) {
+              <mat-error>Name must be at least 2 characters</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Account Type -->
+          <div class="type-selection">
+            <label class="type-label">Select Account Type</label>
+            <div class="type-cards">
+              @for (type of accountTypes; track type.value) {
+                <div class="type-card"
+                     [class.selected]="form.get('accountType')?.value === type.value"
+                     (click)="form.get('accountType')?.setValue(type.value)">
+                  <mat-icon>{{ type.icon }}</mat-icon>
+                  <span class="type-name">{{ type.label }}</span>
+                  <span class="type-desc">{{ type.desc }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Initial Deposit -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Initial Deposit Amount</mat-label>
+            <mat-icon matPrefix>currency_rupee</mat-icon>
+            <input matInput type="number" formControlName="initialDeposit" placeholder="0.00">
+            <mat-hint>Optional — you can start with zero balance</mat-hint>
+            @if (form.get('initialDeposit')?.hasError('min')) {
+              <mat-error>Amount cannot be negative</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Submit -->
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit"
+                    [disabled]="form.invalid || submitting" class="submit-btn">
+              @if (submitting) {
+                <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+                Creating Account...
+              } @else {
+                <ng-container>
+                  <mat-icon>account_balance</mat-icon>
+                  Open Account
+                </ng-container>
+              }
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <mat-card>
+        <mat-card-content>
+          <div class="info-item">
+            <mat-icon>security</mat-icon>
+            <div>
+              <h4>Secure & Safe</h4>
+              <p>Your data is encrypted and protected</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>speed</mat-icon>
+            <div>
+              <h4>Instant Activation</h4>
+              <p>Account is active immediately after creation</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>swap_horiz</mat-icon>
+            <div>
+              <h4>Easy Transfers</h4>
+              <p>Transfer money between accounts instantly</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

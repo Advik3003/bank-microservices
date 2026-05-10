@@ -1,0 +1,123 @@
+<div class="page-container">
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Loading account details...</p>
+    </div>
+  } @else if (account) {
+    <!-- Account Header Card -->
+    <div class="account-header" [class]="getTypeGradient()">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-avatar">{{ account.accountHolderName.charAt(0) }}</div>
+          <div class="header-info">
+            <h1>{{ account.accountHolderName }}</h1>
+            <span class="acc-number">{{ account.accountNumber }}</span>
+            <span class="acc-type">{{ account.accountType }} Account</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="balance-label">Available Balance</span>
+          <span class="balance-value">{{ account.balance | currency:'INR':'symbol':'1.2-2' }}</span>
+          <span class="status-badge" [class]="account.status.toLowerCase()">{{ account.status }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-bar">
+      <button mat-raised-button color="primary" [routerLink]="['/transactions']"
+              [queryParams]="{ account: account.accountNumber, type: 'DEPOSIT' }">
+        <mat-icon>arrow_downward</mat-icon> Deposit
+      </button>
+      <button mat-raised-button color="warn" [routerLink]="['/transactions']"
+              [queryParams]="{ account: account.accountNumber, type: 'WITHDRAWAL' }">
+        <mat-icon>arrow_upward</mat-icon> Withdraw
+      </button>
+      <button mat-raised-button color="accent" [routerLink]="['/transactions']"
+              [queryParams]="{ account: account.accountNumber, type: 'TRANSFER' }">
+        <mat-icon>swap_horiz</mat-icon> Transfer
+      </button>
+      <button mat-stroked-button routerLink="/accounts">
+        <mat-icon>arrow_back</mat-icon> All Accounts
+      </button>
+    </div>
+
+    <!-- Account Details -->
+    <div class="detail-grid">
+      <mat-card class="details-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>info</mat-icon>
+          <mat-card-title>Account Details</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-row">
+            <span class="detail-label">Account Number</span>
+            <span class="detail-value mono">{{ account.accountNumber }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Account Type</span>
+            <span class="detail-value">{{ account.accountType }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="status-badge" [class]="account.status.toLowerCase()">{{ account.status }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Opened On</span>
+            <span class="detail-value">{{ account.createdAt | date:'medium' }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="detail-row">
+            <span class="detail-label">Last Updated</span>
+            <span class="detail-value">{{ account.updatedAt | date:'medium' }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Transaction History -->
+      <mat-card class="transactions-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>receipt_long</mat-icon>
+          <mat-card-title>Transaction History</mat-card-title>
+          <mat-card-subtitle>{{ transactions.length }} transaction(s)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (transactions.length === 0) {
+            <div class="empty-state">
+              <mat-icon>receipt_long</mat-icon>
+              <h3>No transactions yet</h3>
+              <p>Make your first deposit or transfer</p>
+            </div>
+          } @else {
+            <div class="txn-list">
+              @for (txn of transactions; track txn.id) {
+                <div class="txn-row">
+                  <div class="txn-icon"
+                       [style.background]="getTransactionColor(txn.type) + '15'"
+                       [style.color]="getTransactionColor(txn.type)">
+                    <mat-icon>{{ getTransactionIcon(txn.type) }}</mat-icon>
+                  </div>
+                  <div class="txn-info">
+                    <span class="txn-type">{{ txn.type }}</span>
+                    <span class="txn-desc">{{ txn.description || '—' }}</span>
+                    <span class="txn-date">{{ txn.createdAt | date:'medium' }}</span>
+                  </div>
+                  <div class="txn-right">
+                    <span class="txn-amount" [style.color]="getTransactionColor(txn.type)">
+                      {{ txn.type === 'DEPOSIT' ? '+' : '-' }}{{ txn.amount | currency:'INR':'symbol':'1.2-2' }}
+                    </span>
+                    <span class="txn-status status-badge" [class]="txn.status.toLowerCase()">{{ txn.status }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

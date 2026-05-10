@@ -1,0 +1,236 @@
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 80px 0;
+  p { color: var(--text-secondary); }
+}
+
+.account-header {
+  border-radius: var(--radius);
+  padding: 32px;
+  color: #fff;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+
+  &.primary { background: var(--gradient-primary); }
+  &.accent { background: var(--gradient-accent); }
+  &.orange { background: var(--gradient-orange); }
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .header-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .acc-number {
+      font-family: monospace;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .acc-type {
+      font-size: 13px;
+      opacity: 0.75;
+    }
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+
+    .balance-label {
+      font-size: 13px;
+      opacity: 0.75;
+    }
+
+    .balance-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+  }
+}
+
+.action-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+
+  button mat-icon {
+    margin-right: 6px;
+  }
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.details-card,
+.transactions-card {
+  mat-card-header {
+    margin-bottom: 16px;
+
+    mat-icon[mat-card-avatar] {
+      background: rgba(26, 35, 126, 0.08);
+      color: var(--primary);
+      border-radius: 50%;
+      padding: 8px;
+      font-size: 24px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+
+  .detail-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .detail-value {
+    font-size: 14px;
+    font-weight: 500;
+
+    &.mono {
+      font-family: monospace;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+.txn-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.txn-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child { border-bottom: none; }
+
+  .txn-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .txn-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+
+    .txn-type {
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .txn-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .txn-date {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+  }
+
+  .txn-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+
+    .txn-amount {
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .txn-status {
+      font-size: 10px;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-header .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .account-header .header-right {
+    align-items: flex-start;
+  }
+}

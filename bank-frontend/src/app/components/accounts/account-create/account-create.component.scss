@@ -1,0 +1,149 @@
+.form-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.form-card {
+  padding: 8px;
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}
+
+.type-selection {
+  margin-bottom: 24px;
+
+  .type-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .type-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .type-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .type-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .type-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    &:hover {
+      border-color: var(--primary-light);
+      background: rgba(26, 35, 126, 0.02);
+    }
+
+    &.selected {
+      border-color: var(--primary);
+      background: rgba(26, 35, 126, 0.04);
+
+      mat-icon {
+        color: var(--primary);
+      }
+
+      .type-name {
+        color: var(--primary);
+      }
+    }
+  }
+}
+
+.form-actions {
+  margin-top: 16px;
+
+  .submit-btn {
+    padding: 0 32px;
+    height: 48px;
+    font-size: 15px;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+
+    .btn-spinner {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  }
+}
+
+.info-panel {
+  mat-card {
+    padding: 8px;
+  }
+
+  .info-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    mat-icon {
+      color: var(--accent);
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    h4 {
+      margin: 0 0 4px 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .type-selection .type-cards {
+    grid-template-columns: 1fr;
+  }
+}

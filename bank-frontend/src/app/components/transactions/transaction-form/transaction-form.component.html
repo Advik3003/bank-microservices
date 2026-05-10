@@ -1,0 +1,144 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>New Transaction</h1>
+    <p>Deposit, withdraw, or transfer money between accounts</p>
+  </div>
+
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Loading accounts...</p>
+    </div>
+  } @else if (accounts.length === 0) {
+    <div class="empty-state">
+      <mat-icon>account_balance</mat-icon>
+      <h3>No accounts available</h3>
+      <p>You need at least one account to make transactions</p>
+      <button mat-raised-button color="primary" routerLink="/accounts/new" style="margin-top: 16px">
+        Open Account First
+      </button>
+    </div>
+  } @else {
+    <div class="form-layout">
+      <mat-card class="form-card">
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+            <!-- Transaction Type Selector -->
+            <div class="type-selector">
+              @for (txnType of transactionTypes; track txnType.value) {
+                <div class="type-option"
+                     [class.selected]="form.get('type')?.value === txnType.value"
+                     [style.--sel-color]="txnType.color"
+                     (click)="form.get('type')?.setValue(txnType.value)">
+                  <mat-icon [style.color]="txnType.color">{{ txnType.icon }}</mat-icon>
+                  <span>{{ txnType.label }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- Source Account -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>From Account</mat-label>
+              <mat-select formControlName="accountNumber">
+                @for (acc of accounts; track acc.id) {
+                  <mat-option [value]="acc.accountNumber">
+                    {{ acc.accountHolderName }} — {{ acc.accountNumber }}
+                    ({{ acc.balance | currency:'INR':'symbol':'1.2-2' }})
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-icon matPrefix>account_balance</mat-icon>
+              @if (form.get('accountNumber')?.hasError('required') && form.get('accountNumber')?.touched) {
+                <mat-error>Please select an account</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Show selected account balance -->
+            @if (selectedAccount) {
+              <div class="balance-info">
+                <mat-icon>account_balance_wallet</mat-icon>
+                <span>Available: <strong>{{ selectedAccount.balance | currency:'INR':'symbol':'1.2-2' }}</strong></span>
+              </div>
+            }
+
+            <!-- Target Account (for transfers) -->
+            @if (isTransfer) {
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>To Account</mat-label>
+                <mat-select formControlName="targetAccountNumber">
+                  @for (acc of targetAccounts; track acc.id) {
+                    <mat-option [value]="acc.accountNumber">
+                      {{ acc.accountHolderName }} — {{ acc.accountNumber }}
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>person</mat-icon>
+              </mat-form-field>
+            }
+
+            <!-- Amount -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Amount</mat-label>
+              <mat-icon matPrefix>currency_rupee</mat-icon>
+              <input matInput type="number" formControlName="amount" placeholder="0.00" step="0.01">
+              @if (form.get('amount')?.hasError('required') && form.get('amount')?.touched) {
+                <mat-error>Amount is required</mat-error>
+              }
+              @if (form.get('amount')?.hasError('min')) {
+                <mat-error>Amount must be at least 0.01</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Description -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Description (optional)</mat-label>
+              <mat-icon matPrefix>notes</mat-icon>
+              <input matInput formControlName="description" placeholder="e.g., Salary credit, Rent payment">
+            </mat-form-field>
+
+            <mat-divider></mat-divider>
+
+            <!-- Submit -->
+            <div class="form-actions">
+              <button mat-raised-button type="submit"
+                      [disabled]="form.invalid || submitting"
+                      [style.background]="getSelectedTypeConfig()?.color"
+                      [style.color]="'#fff'"
+                      class="submit-btn">
+                @if (submitting) {
+                  <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+                  Processing...
+                } @else {
+                  <ng-container>
+                    <mat-icon>{{ getSelectedTypeConfig()?.icon }}</mat-icon>
+                    {{ getSelectedTypeConfig()?.label }} Money
+                  </ng-container>
+                }
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Info Side -->
+      <div class="info-panel">
+        <mat-card class="tip-card">
+          <mat-card-content>
+            <h3><mat-icon>lightbulb</mat-icon> Quick Tips</h3>
+            <ul>
+              <li><strong>Deposit:</strong> Add money to your account</li>
+              <li><strong>Withdrawal:</strong> Take money out of your account</li>
+              <li><strong>Transfer:</strong> Send money from one account to another</li>
+            </ul>
+            <mat-divider></mat-divider>
+            <div class="tip-note">
+              <mat-icon>info</mat-icon>
+              <span>Withdrawals and transfers are rejected if your balance is insufficient.</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  }
+</div>

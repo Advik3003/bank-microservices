@@ -1,0 +1,157 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Welcome to AVS Bank — your microservices banking platform</p>
+  </div>
+
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Loading dashboard...</p>
+    </div>
+  } @else {
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card primary">
+        <div class="card-icon">
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Total Balance</span>
+          <span class="card-value">{{ totalBalance | currency:'INR':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="summary-card accent">
+        <div class="card-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Active Accounts</span>
+          <span class="card-value">{{ activeAccounts }}</span>
+        </div>
+      </div>
+
+      <div class="summary-card success">
+        <div class="card-icon">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Recent Transactions</span>
+          <span class="card-value">{{ totalTransactions }}</span>
+        </div>
+      </div>
+
+      <div class="summary-card purple">
+        <div class="card-icon">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="card-info">
+          <span class="card-label">Account Types</span>
+          <span class="card-value">3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <h2>Quick Actions</h2>
+      <div class="action-buttons">
+        <button mat-raised-button color="primary" routerLink="/accounts/new">
+          <mat-icon>person_add</mat-icon>
+          Open New Account
+        </button>
+        <button mat-raised-button color="accent" routerLink="/transactions">
+          <mat-icon>swap_horiz</mat-icon>
+          New Transaction
+        </button>
+        <button mat-raised-button routerLink="/accounts">
+          <mat-icon>list</mat-icon>
+          View All Accounts
+        </button>
+        <button mat-raised-button routerLink="/transactions/history">
+          <mat-icon>history</mat-icon>
+          Transaction History
+        </button>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Account Overview -->
+      <mat-card class="accounts-overview">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>account_balance</mat-icon>
+          <mat-card-title>Account Overview</mat-card-title>
+          <mat-card-subtitle>{{ accounts.length }} account(s)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (accounts.length === 0) {
+            <div class="empty-state">
+              <mat-icon>account_balance</mat-icon>
+              <h3>No accounts yet</h3>
+              <p>Open your first account to get started</p>
+              <button mat-raised-button color="primary" routerLink="/accounts/new" style="margin-top: 16px">
+                Open Account
+              </button>
+            </div>
+          } @else {
+            <div class="account-list-mini">
+              @for (account of accounts; track account.id) {
+                <a class="account-row" [routerLink]="['/accounts', account.accountNumber]">
+                  <div class="account-avatar" [class]="account.accountType.toLowerCase()">
+                    {{ account.accountHolderName.charAt(0) }}
+                  </div>
+                  <div class="account-info">
+                    <span class="account-name">{{ account.accountHolderName }}</span>
+                    <span class="account-number">{{ account.accountNumber }} · {{ account.accountType }}</span>
+                  </div>
+                  <div class="account-balance">
+                    {{ account.balance | currency:'INR':'symbol':'1.2-2' }}
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Recent Transactions -->
+      <mat-card class="recent-transactions">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>receipt_long</mat-icon>
+          <mat-card-title>Recent Transactions</mat-card-title>
+          <mat-card-subtitle>Last {{ recentTransactions.length }} transaction(s)</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (recentTransactions.length === 0) {
+            <div class="empty-state">
+              <mat-icon>receipt_long</mat-icon>
+              <h3>No transactions yet</h3>
+              <p>Make your first deposit or transfer</p>
+              <button mat-raised-button color="accent" routerLink="/transactions" style="margin-top: 16px">
+                New Transaction
+              </button>
+            </div>
+          } @else {
+            <div class="txn-list">
+              @for (txn of recentTransactions; track txn.id) {
+                <div class="txn-row">
+                  <div class="txn-icon" [style.background]="getTransactionColor(txn.type) + '15'" [style.color]="getTransactionColor(txn.type)">
+                    <mat-icon>{{ getTransactionIcon(txn.type) }}</mat-icon>
+                  </div>
+                  <div class="txn-info">
+                    <span class="txn-type">{{ txn.type }}</span>
+                    <span class="txn-desc">{{ txn.description || txn.accountNumber }}</span>
+                  </div>
+                  <div class="txn-amount" [style.color]="getTransactionColor(txn.type)">
+                    {{ txn.type === 'DEPOSIT' ? '+' : '-' }}{{ txn.amount | currency:'INR':'symbol':'1.2-2' }}
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

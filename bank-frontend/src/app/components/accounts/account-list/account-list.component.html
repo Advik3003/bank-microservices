@@ -1,0 +1,64 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-row">
+      <div>
+        <h1>Accounts</h1>
+        <p>Manage all your bank accounts</p>
+      </div>
+      <button mat-raised-button color="primary" routerLink="/accounts/new">
+        <mat-icon>add</mat-icon>
+        Open New Account
+      </button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Loading accounts...</p>
+    </div>
+  } @else if (accounts.length === 0) {
+    <div class="empty-state">
+      <mat-icon>account_balance</mat-icon>
+      <h3>No accounts found</h3>
+      <p>Open your first bank account to get started</p>
+      <button mat-raised-button color="primary" routerLink="/accounts/new" style="margin-top: 16px">
+        <mat-icon>add</mat-icon>
+        Open Account
+      </button>
+    </div>
+  } @else {
+    <div class="card-grid cols-2">
+      @for (account of accounts; track account.id) {
+        <mat-card class="account-card" [routerLink]="['/accounts', account.accountNumber]">
+          <div class="card-top" [class]="getTypeColor(account.accountType)">
+            <div class="card-top-content">
+              <mat-icon>{{ getTypeIcon(account.accountType) }}</mat-icon>
+              <span class="account-type-label">{{ account.accountType | titlecase }}</span>
+            </div>
+            <span class="status-badge" [class]="account.status.toLowerCase()">{{ account.status }}</span>
+          </div>
+          <mat-card-content>
+            <div class="account-holder">
+              <div class="holder-avatar" [class]="getTypeColor(account.accountType)">
+                {{ account.accountHolderName.charAt(0) }}
+              </div>
+              <div class="holder-info">
+                <span class="holder-name">{{ account.accountHolderName }}</span>
+                <span class="holder-number">{{ account.accountNumber }}</span>
+              </div>
+            </div>
+            <div class="balance-section">
+              <span class="balance-label">Available Balance</span>
+              <span class="balance-amount">{{ account.balance | currency:'INR':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="card-footer">
+              <span class="date-info">Opened {{ account.createdAt | date:'mediumDate' }}</span>
+              <mat-icon class="arrow">chevron_right</mat-icon>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+</div>
